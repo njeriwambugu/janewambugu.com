@@ -45,6 +45,7 @@ class PortfolioContentTests(unittest.TestCase):
                 markup = card.group(0)
                 self.assertIn(f"Role: {role}", markup)
                 self.assertIn("Outcome:", markup)
+                self.assertNotIn("__", markup)
 
     def test_projects_anchor_has_clearance_below_the_fixed_navigation(self):
         projects_css = re.search(r"#projects\s*\{([^}]*)\}", CSS, re.DOTALL)
@@ -88,20 +89,36 @@ class PortfolioContentTests(unittest.TestCase):
         self.assertIn('aria-haspopup="dialog"', nav)
         dialog = re.search(r'<dialog\b[\s\S]*?</dialog>', HTML)
         self.assertIsNotNone(dialog)
-        self.assertIn('aria-labelledby="soda-dialog-title"', dialog.group(0))
+        dialog_markup = dialog.group(0)
+        self.assertIn('aria-labelledby="soda-dialog-title"', dialog_markup)
+        self.assertRegex(dialog_markup, r'class="[^"]*project-card[^"]*"')
         self.assertIn('id="soda-amount"', dialog.group(0))
         self.assertIn('for="soda-amount">Amount (KSh)</label>', dialog.group(0))
+        self.assertIn("Choose an amount, then send it via M-Pesa.", dialog_markup)
+        self.assertIn("Manual M-Pesa only. This site cannot initiate payment; Safaricom Daraja later.", dialog_markup)
         self.assertIn("M-Pesa", dialog.group(0))
         self.assertIn("0725220846", dialog.group(0))
-        self.assertIn('class="soda-copy-button"', dialog.group(0))
+        self.assertRegex(dialog_markup, r'class="[^"]*soda-copy-button[^"]*"')
         self.assertIn('aria-live="polite"', dialog.group(0))
         self.assertIn("navigator.clipboard.writeText", SCRIPT)
         self.assertIn("Safaricom Daraja", dialog.group(0))
-        self.assertIn("planned for a future update", dialog.group(0))
+        self.assertIn("Safaricom Daraja later", dialog_markup)
         self.assertRegex(dialog.group(0), r"(?i)(will not initiate|cannot initiate) payment")
         self.assertNotRegex(dialog.group(0), r"(?i)(pay now|stk push|payment confirmation enabled)")
         self.assertIn("dialog.showModal()", SCRIPT)
         self.assertIn("dialog.close()", SCRIPT)
+
+    def test_soda_dialog_actions_use_shared_project_link_styles_and_stack_on_mobile(self):
+        dialog = re.search(r'<dialog\b[\s\S]*?</dialog>', HTML).group(0)
+        self.assertEqual(len(re.findall(r'class="[^"]*project-link[^"]*"', dialog)), 3)
+        dialog_css = re.search(r"\.soda-dialog\s*\{([^}]*)\}", CSS, re.DOTALL).group(1)
+        for property_name in ("border", "border-radius", "background", "box-shadow"):
+            self.assertNotRegex(dialog_css, rf"{property_name}\s*:")
+        dialog_css_tail = CSS[CSS.index(".soda-dialog {"):]
+        mobile_css = re.search(r"@media\s*\(max-width:\s*480px\)\s*\{([\s\S]*?)\n\}", dialog_css_tail).group(1)
+        self.assertRegex(mobile_css, r"\.soda-number-row\s*\{[^}]*flex-direction\s*:\s*column")
+        self.assertRegex(mobile_css, r"\.soda-copy-button\s*,\s*\.soda-dialog-done\s*\{[^}]*width\s*:\s*100%")
+        self.assertRegex(mobile_css, r"\.soda-dialog-done\s*\{[^}]*width\s*:\s*100%")
 
     def test_skill_tab_order_matches_panel_order(self):
         skills = section_markup("skills")
@@ -318,6 +335,7 @@ class PortfolioContentTests(unittest.TestCase):
         backdrop_rule = re.search(r"\.profile-container::before\s*\{([^}]*)\}", CSS, re.DOTALL)
         self.assertIsNotNone(backdrop_rule)
         self.assertRegex(backdrop_rule.group(1), r"clip-path\s*:\s*polygon\(")
+        self.assertRegex(backdrop_rule.group(1), r"opacity\s*:\s*\.9\s*;")
         profile_image_rules = re.findall(r"\.profile-img\s*\{([^}]*)\}", CSS, re.DOTALL)
         self.assertTrue(
             any(
@@ -361,7 +379,9 @@ class PortfolioContentTests(unittest.TestCase):
         preview_rule = re.search(r"\.design-gallery-card\s+\.project-img\s*\{([^}]*)\}", CSS, re.DOTALL)
         self.assertIsNotNone(preview_rule)
         self.assertRegex(preview_rule.group(1), r"object-fit\s*:\s*contain\s*;")
-        self.assertRegex(preview_rule.group(1), r"padding\s*:")
+        self.assertRegex(preview_rule.group(1), r"aspect-ratio\s*:\s*1800\s*/\s*1029\s*;")
+        self.assertRegex(preview_rule.group(1), r"height\s*:\s*auto\s*;")
+        self.assertRegex(preview_rule.group(1), r"box-shadow\s*:")
         for image_path, canva_url in expected_designs.items():
             with self.subTest(image=image_path):
                 self.assertTrue((ROOT / image_path).is_file(), f"Missing Canva export: {image_path}")
@@ -374,6 +394,15 @@ class PortfolioContentTests(unittest.TestCase):
                 self.assertIn("View in Canva", card)
         for placeholder in ("design-brand-concept.svg", "design-social-concept.svg", "design-editorial-concept.svg"):
             self.assertNotIn(placeholder, projects)
+
+    def test_miradi_tech_tribe_project_uses_the_local_logo_image(self):
+        projects = section_markup("projects")
+        logo_image = re.search(
+            r'<img\b(?=[^>]*src="images/logo\.png")(?=[^>]*alt="Miradi Tech Tribe logo")[^>]*>',
+            projects,
+        )
+        self.assertIsNotNone(logo_image, "Miradi Tech Tribe must use its local logo asset")
+        self.assertTrue((ROOT / "images/logo.png").is_file())
 
     def test_removed_approach_and_animation_styles_are_absent(self):
         self.assertIn("@media (prefers-reduced-motion: reduce)", CSS)

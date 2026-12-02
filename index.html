@@ -75,22 +75,21 @@
   </div>
 </nav>
 
-    <dialog class="soda-dialog" id="soda-support-dialog" aria-labelledby="soda-dialog-title">
+    <dialog class="soda-dialog project-card project-card--text-only" id="soda-support-dialog" aria-labelledby="soda-dialog-title">
       <form method="dialog" class="soda-dialog-card">
-        <button type="button" class="soda-dialog-close" aria-label="Close amount selector">&times;</button>
-        <span class="soda-dialog-kicker">A little thank-you</span>
+        <button type="button" class="project-link soda-dialog-close" aria-label="Close amount selector">Close</button>
         <h2 id="soda-dialog-title">Buy me soda</h2>
-        <p class="soda-dialog-copy">Enter any amount in Kenyan shillings—there are no preset amounts.</p>
+        <p class="soda-dialog-copy">Choose an amount, then send it via M-Pesa.</p>
         <label class="soda-amount-label" for="soda-amount">Amount (KSh)</label>
-        <input id="soda-amount" name="amount" type="number" min="1" step="any" inputmode="decimal" placeholder="Enter amount in KSh" autocomplete="off">
-        <p class="soda-dialog-note">To contribute manually, send your chosen amount via M-Pesa. This site cannot initiate payment or verify a transfer. Safaricom Daraja checkout is planned for a future update and is not active.</p>
+        <input id="soda-amount" name="amount" type="number" min="1" step="any" inputmode="decimal" placeholder="Amount" autocomplete="off">
+        <p class="soda-dialog-note">Manual M-Pesa only. This site cannot initiate payment; Safaricom Daraja later.</p>
         <div class="soda-number-row">
           <span class="soda-number-label">M-Pesa number</span>
           <strong id="soda-payment-number">0725220846</strong>
-          <button type="button" class="soda-copy-button" aria-label="Copy M-Pesa number">Copy</button>
+          <button type="button" class="project-link soda-copy-button" aria-label="Copy M-Pesa number">Copy</button>
         </div>
         <span class="soda-copy-status" id="soda-copy-status" aria-live="polite"></span>
-        <button type="button" class="soda-dialog-done">Done</button>
+        <button type="button" class="project-link soda-dialog-done">Done</button>
       </form>
     </dialog>
 
@@ -316,7 +315,7 @@
 
                     <!-- MTT -->
                     <div class="project-card" data-project-category="coding">
-                        <img src="https://miraditechtribe.com/logo.webp" alt="MTT" class="project-img">
+                        <img src="images/logo.png" alt="Miradi Tech Tribe logo" class="project-img" loading="lazy" decoding="async">
                         <div class="project-content">
                             <h3 class="project-title">Miradi Tech Tribe</h3>
                             <p class="project-desc">
