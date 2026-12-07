@@ -27,7 +27,7 @@ def skill_panel_markup(panel_id, following_panel_id):
 
 
 class PortfolioContentTests(unittest.TestCase):
-    def test_projects_grid_restores_all_project_cards_and_preserves_project_reel(self):
+    def test_projects_grid_restores_all_project_cards_and_removes_standalone_reel(self):
         projects = section_markup("projects")
         grid = re.search(r'<div class="projects-grid">([\s\S]*?)</section>', projects)
         self.assertIsNotNone(grid)
@@ -55,7 +55,8 @@ class PortfolioContentTests(unittest.TestCase):
         ]
         self.assertEqual(titles, expected_titles)
         self.assertIn('href="https://github.com/njeriwambugu/evenblade"', grid.group(1))
-        self.assertIn('id="project-reel"', HTML)
+        self.assertNotIn('id="project-reel"', HTML)
+        self.assertNotIn("Project Reel", HTML)
 
     def test_esoma_frontends_and_full_stack_admin_panel_are_present_as_role_outcome_cards(self):
         projects = section_markup("projects")
@@ -65,14 +66,11 @@ class PortfolioContentTests(unittest.TestCase):
             "eSoma — Parent Frontend": "Frontend",
             "System Admin Panel": "Full-stack",
         }
+        cards = re.findall(r'<article\b[\s\S]*?</article>', projects)
         for title, role in expected.items():
             with self.subTest(project=title):
-                card = re.search(
-                    rf'<(?:div|article)\b(?=[^>]*class="[^"]*project-card[^"]*")(?=[^>]*data-project-category="coding")[^>]*>(?:(?!</(?:div|article)>)[\s\S])*?{re.escape(title)}[\s\S]*?</(?:div|article)>',
-                    projects,
-                )
-                self.assertIsNotNone(card, f"Missing coding project card for {title}")
-                markup = card.group(0)
+                markup = next((card for card in cards if title in card), None)
+                self.assertIsNotNone(markup, f"Missing coding project card for {title}")
                 self.assertIn(f"Role: {role}", markup)
                 self.assertIn("Outcome:", markup)
                 self.assertNotIn("__", markup)
@@ -82,22 +80,36 @@ class PortfolioContentTests(unittest.TestCase):
         self.assertIsNotNone(projects_css, "The Projects anchor needs its own scroll offset")
         self.assertRegex(projects_css.group(1), r"scroll-margin-top\s*:\s*86px\s*;")
 
-    def test_text_only_esoma_and_system_admin_cards_can_shrink_to_content(self):
+    def test_first_four_project_cards_have_accessible_video_slots_without_loading_missing_files(self):
         projects = section_markup("projects")
-        coding_articles = re.findall(
-            r'<article\b(?=[^>]*data-project-category="coding")[^>]*>', projects
-        )
-        text_only_articles = [tag for tag in coding_articles if "project-card--text-only" in tag]
-        self.assertEqual(len(text_only_articles), 4)
-        card_rule = re.search(r"\.project-card--text-only\s*\{([^}]*)\}", CSS, re.DOTALL)
-        description_rule = re.search(
-            r"\.project-card--text-only\s+\.project-desc\s*\{([^}]*)\}", CSS, re.DOTALL
-        )
-        self.assertIsNotNone(card_rule)
-        self.assertIsNotNone(description_rule)
-        self.assertRegex(card_rule.group(1), r"min-height\s*:\s*0\s*;")
-        self.assertRegex(card_rule.group(1), r"align-self\s*:\s*start\s*;")
-        self.assertRegex(description_rule.group(1), r"flex-grow\s*:\s*0\s*;")
+        grid = re.search(r'<div class="projects-grid">([\s\S]*?)</section>', projects)
+        cards = re.findall(r'<article\b[\s\S]*?</article>', grid.group(1))
+        self.assertEqual(len(cards), 4)
+        expected_sources = [
+            "videos/esoma-teacher.mp4",
+            "videos/esoma-school-admin.mp4",
+            "videos/esoma-parent.mp4",
+            "videos/system-admin-panel.mp4",
+        ]
+        for card, source in zip(cards, expected_sources):
+            with self.subTest(source=source):
+                video = re.search(r'<video\b([^>]*)>', card)
+                self.assertIsNotNone(video, "Each of the first four cards needs video support")
+                self.assertIn("controls", video.group(1))
+                self.assertIn('preload="none"', video.group(1))
+                self.assertIn(f'data-video-src="{source}"', video.group(1))
+                self.assertRegex(video.group(1), r'aria-label="[^"]+"')
+                self.assertNotRegex(video.group(1), r'\s+src\s*=')
+        self.assertNotIn("project-card--text-only", " ".join(cards))
+        self.assertNotRegex(CSS, r"\.project-card--text-only\b")
+        projects_css = CSS[CSS.index(" .projects-grid {"):]
+        card_rule = re.search(r"\.project-card\s*\{([^}]*)\}", projects_css, re.DOTALL)
+        self.assertRegex(card_rule.group(1), r"min-height\s*:\s*400px\s*;")
+
+    def test_video_slot_script_loads_media_only_after_a_real_asset_is_available(self):
+        self.assertIn("data-video-src", SCRIPT)
+        self.assertIn("HEAD", SCRIPT)
+        self.assertIn("video.load()", SCRIPT)
 
     def test_contact_wheel_shows_discord_without_a_placeholder_profile_url(self):
         contact = section_markup("contact")

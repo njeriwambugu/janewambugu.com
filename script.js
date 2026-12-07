@@ -53,6 +53,43 @@ if (window.appInitialized) {
   }
 
   // ----------------------------
+  // PROJECT VIDEO PREVIEWS
+  // ----------------------------
+  function initProjectVideoPreviews() {
+    document.querySelectorAll('.project-video-slot').forEach((slot) => {
+      const video = slot.querySelector('video[data-video-src]');
+      const button = slot.querySelector('.project-video-load');
+      const status = slot.querySelector('.project-video-status');
+      if (!video || !button || !status) return;
+
+      button.addEventListener('click', async () => {
+        const source = video.dataset.videoSrc;
+        button.disabled = true;
+        status.textContent = 'Checking for the video file…';
+
+        try {
+          const response = await fetch(source, { method: 'HEAD' });
+          const contentType = response.headers.get('content-type') || '';
+          if (!response.ok || !contentType.startsWith('video/')) {
+            throw new Error('Video file is not available');
+          }
+
+          video.src = source;
+          video.hidden = false;
+          button.hidden = true;
+          status.hidden = true;
+          slot.classList.add('has-video');
+          status.textContent = 'Video ready. Use the playback controls to watch.';
+          video.load();
+        } catch {
+          status.textContent = `Video not added yet. Add ${source} to this portfolio to enable playback.`;
+          button.disabled = false;
+        }
+      });
+    });
+  }
+
+  // ----------------------------
   // MOBILE MENU
   // ----------------------------
   function initMobileMenu() {
@@ -1346,6 +1383,7 @@ if (window.appInitialized) {
     initMobileMenu();
     initMobileDock();
     initSmoothScrolling();
+    initProjectVideoPreviews();
     initNavbarScroll();
     initTypingAnimation();
     initSkillsAnimation();
