@@ -127,18 +127,6 @@
         </div>
     </section>
 
-    <!-- Project Reel Section -->
-    <section id="project-reel" class="project-reel" aria-labelledby="project-reel-title">
-        <h2 class="section-title" id="project-reel-title">Project Reel</h2>
-        <p class="project-reel-intro">A brief look at the projects, interfaces, and design work behind my portfolio.</p>
-        <div class="project-reel-frame">
-            <video class="project-reel-video" controls preload="metadata" playsinline poster="images/management-app.webp">
-                <source src="images/project-reel.mp4" type="video/mp4">
-                Your browser does not support HTML5 video.
-            </video>
-        </div>
-    </section>
-
     <!-- Projects Section -->
     <section id="projects" class="projects">
         <h2 class="section-title">Games & Projects</h2>
@@ -151,7 +139,12 @@
         <p class="project-filter-status" id="projectFilterStatus" role="status" aria-live="polite">Showing all projects.</p>
         <div class="projects-grid">
 
-            <article class="project-card project-card--text-only" data-project-category="coding">
+            <article class="project-card" data-project-category="coding">
+                <div class="project-video-slot">
+                    <video class="project-video" controls preload="none" playsinline hidden data-video-src="videos/esoma-teacher.mp4" aria-label="eSoma teacher interface walkthrough"></video>
+                    <button class="project-video-load" type="button">Load video preview</button>
+                    <p class="project-video-status" aria-live="polite">Add <code>videos/esoma-teacher.mp4</code> to show the teacher UI walkthrough.</p>
+                </div>
                 <div class="project-content">
                     <h3 class="project-title">eSoma — Teacher Frontend</h3>
                     <p class="project-desc"><strong>Role: Frontend.</strong> <strong>Outcome:</strong> Built a dedicated interface for eSoma’s teacher-facing experience.</p>
@@ -163,7 +156,12 @@
                 </div>
             </article>
 
-            <article class="project-card project-card--text-only" data-project-category="coding">
+            <article class="project-card" data-project-category="coding">
+                <div class="project-video-slot">
+                    <video class="project-video" controls preload="none" playsinline hidden data-video-src="videos/esoma-school-admin.mp4" aria-label="eSoma school admin interface walkthrough"></video>
+                    <button class="project-video-load" type="button">Load video preview</button>
+                    <p class="project-video-status" aria-live="polite">Add <code>videos/esoma-school-admin.mp4</code> to show the school admin UI walkthrough.</p>
+                </div>
                 <div class="project-content">
                     <h3 class="project-title">eSoma — School Admin Frontend</h3>
                     <p class="project-desc"><strong>Role: Frontend.</strong> <strong>Outcome:</strong> Built a dedicated interface for eSoma’s school-administration experience.</p>
@@ -175,7 +173,12 @@
                 </div>
             </article>
 
-            <article class="project-card project-card--text-only" data-project-category="coding">
+            <article class="project-card" data-project-category="coding">
+                <div class="project-video-slot">
+                    <video class="project-video" controls preload="none" playsinline hidden data-video-src="videos/esoma-parent.mp4" aria-label="eSoma parent interface walkthrough"></video>
+                    <button class="project-video-load" type="button">Load video preview</button>
+                    <p class="project-video-status" aria-live="polite">Add <code>videos/esoma-parent.mp4</code> to show the parent UI walkthrough.</p>
+                </div>
                 <div class="project-content">
                     <h3 class="project-title">eSoma — Parent Frontend</h3>
                     <p class="project-desc"><strong>Role: Frontend.</strong> <strong>Outcome:</strong> Built a dedicated interface for eSoma’s parent-facing experience.</p>
@@ -187,7 +190,12 @@
                 </div>
             </article>
 
-            <article class="project-card project-card--text-only" data-project-category="coding">
+            <article class="project-card" data-project-category="coding">
+                <div class="project-video-slot">
+                    <video class="project-video" controls preload="none" playsinline hidden data-video-src="videos/system-admin-panel.mp4" aria-label="System Admin Panel interface walkthrough"></video>
+                    <button class="project-video-load" type="button">Load video preview</button>
+                    <p class="project-video-status" aria-live="polite">Add <code>videos/system-admin-panel.mp4</code> to show the admin panel walkthrough.</p>
+                </div>
                 <div class="project-content">
                     <h3 class="project-title">System Admin Panel</h3>
                     <p class="project-desc"><strong>Role: Full-stack.</strong> <strong>Outcome:</strong> Delivered an admin panel spanning both the frontend and backend.</p>
