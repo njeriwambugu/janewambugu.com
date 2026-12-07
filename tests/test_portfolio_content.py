@@ -27,6 +27,36 @@ def skill_panel_markup(panel_id, following_panel_id):
 
 
 class PortfolioContentTests(unittest.TestCase):
+    def test_projects_grid_restores_all_project_cards_and_preserves_project_reel(self):
+        projects = section_markup("projects")
+        grid = re.search(r'<div class="projects-grid">([\s\S]*?)</section>', projects)
+        self.assertIsNotNone(grid)
+        titles = re.findall(r'<h3 class="project-title">([^<]+)</h3>', grid.group(1))
+        expected_titles = [
+            "eSoma — Teacher Frontend",
+            "eSoma — School Admin Frontend",
+            "eSoma — Parent Frontend",
+            "System Admin Panel",
+            "Tic-Tac-Toe Game",
+            "ODD NUMBER NINJA",
+            "EVENBLADE",
+            "COUNT & CRAWL",
+            "Mammal-Crash",
+            "Math Champ",
+            "Miradi Tech Tribe",
+            "Dukalite",
+            "Customer Churn Prediction",
+            "Weather App",
+            "Image Classification System",
+            "EsomaKids",
+            "Green &amp; Rose Business Card",
+            "Emerald Geometric Business Card",
+            "Black &amp; Orange Business Card",
+        ]
+        self.assertEqual(titles, expected_titles)
+        self.assertIn('href="https://github.com/njeriwambugu/evenblade"', grid.group(1))
+        self.assertIn('id="project-reel"', HTML)
+
     def test_esoma_frontends_and_full_stack_admin_panel_are_present_as_role_outcome_cards(self):
         projects = section_markup("projects")
         expected = {
