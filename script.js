@@ -223,7 +223,7 @@ if (window.appInitialized) {
       "tools that blend logic and imagination",
       "tech that thinks, moves, and feels",
       "progressive apps that evolve with every click",
-      "smart systems with soul — clean code, real impact",
+      "smart systems with soul - clean code, real impact",
       "ideas turned into interfaces, data turned into stories"
     ];
 

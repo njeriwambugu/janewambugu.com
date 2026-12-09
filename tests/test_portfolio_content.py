@@ -33,9 +33,9 @@ class PortfolioContentTests(unittest.TestCase):
         self.assertIsNotNone(grid)
         titles = re.findall(r'<h3\b(?=[^>]*class="project-title")[^>]*>([^<]+)</h3>', grid.group(1))
         expected_titles = [
-            "eSoma — Teacher Frontend",
-            "eSoma — School Admin Frontend",
-            "eSoma — Parent Frontend",
+            "eSoma - Teacher Frontend",
+            "eSoma - School Admin Frontend",
+            "eSoma - Parent Frontend",
             "System Admin Panel",
             "Tic-Tac-Toe Game",
             "ODD NUMBER NINJA",
@@ -61,9 +61,9 @@ class PortfolioContentTests(unittest.TestCase):
     def test_esoma_frontends_and_full_stack_admin_panel_are_present_as_role_outcome_cards(self):
         projects = section_markup("projects")
         expected = {
-            "eSoma — Teacher Frontend": "Frontend",
-            "eSoma — School Admin Frontend": "Frontend",
-            "eSoma — Parent Frontend": "Frontend",
+            "eSoma - Teacher Frontend": "Frontend",
+            "eSoma - School Admin Frontend": "Frontend",
+            "eSoma - Parent Frontend": "Frontend",
             "System Admin Panel": "Full-stack",
         }
         cards = re.findall(r'<article\b[\s\S]*?</article>', projects)
@@ -74,6 +74,55 @@ class PortfolioContentTests(unittest.TestCase):
                 self.assertIn(f"Role: {role}", markup)
                 self.assertIn("Outcome:", markup)
                 self.assertNotIn("__", markup)
+
+    def test_esoma_frontends_use_html_css_and_javascript_logo_assets(self):
+        projects = section_markup("projects")
+        cards = [card for card in re.findall(r'<article\b[\s\S]*?</article>', projects) if 'class="project-video-slot"' in card]
+        self.assertEqual(len(cards), 4)
+        expected = {
+            ("images/logos/HTML5.svg", "HTML5"),
+            ("images/logos/CSS3.svg", "CSS3"),
+            ("images/logos/Node.js.svg", "JavaScript"),
+        }
+
+        for index, card in enumerate(cards[:3]):
+            with self.subTest(frontend_card=index + 1):
+                tags = re.search(r'<div class="project-tags">([\s\S]*?)</div>', card)
+                self.assertIsNotNone(tags)
+                logos = set(re.findall(
+                    r'<img\b(?=[^>]*src="([^"]+)")(?=[^>]*alt="([^"]+)")[^>]*>',
+                    tags.group(1),
+                ))
+                self.assertEqual(logos, expected)
+
+    def test_system_admin_panel_uses_html_css_javascript_and_php_logo_assets(self):
+        projects = section_markup("projects")
+        cards = re.findall(r'<article\b[\s\S]*?</article>', projects)
+        card = next((item for item in cards if "System Admin Panel" in item), None)
+        self.assertIsNotNone(card)
+        tags = re.search(r'<div class="project-tags">([\s\S]*?)</div>', card)
+        self.assertIsNotNone(tags)
+        logos = set(re.findall(
+            r'<img\b(?=[^>]*src="([^"]+)")(?=[^>]*alt="([^"]+)")[^>]*>',
+            tags.group(1),
+        ))
+        self.assertEqual(logos, {
+            ("images/logos/HTML5.svg", "HTML5"),
+            ("images/logos/CSS3.svg", "CSS3"),
+            ("images/logos/Node.js.svg", "JavaScript"),
+            ("images/logos/PHP.svg", "PHP"),
+        })
+
+    def test_user_visible_copy_has_no_em_dash_character(self):
+        em_dash = chr(0x2014)
+        visible_sources = {
+            "home page": HTML,
+            "rotating tagline": SCRIPT,
+            "skills showcase": (ROOT / "skills-showcase.html").read_text(encoding="utf-8"),
+        }
+        for source_name, source in visible_sources.items():
+            with self.subTest(source=source_name):
+                self.assertNotIn(em_dash, source)
 
     def test_projects_anchor_has_clearance_below_the_fixed_navigation(self):
         projects_css = re.search(r"#projects\s*\{([^}]*)\}", CSS, re.DOTALL)
