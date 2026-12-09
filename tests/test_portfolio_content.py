@@ -454,6 +454,11 @@ class PortfolioContentTests(unittest.TestCase):
         self.assertRegex(projects, r'data-design-category="posters"[\s\S]*?Poster artwork placeholder')
         self.assertRegex(projects, r'data-design-category="ads"[\s\S]*?Advertisement artwork placeholder')
 
+    def test_poster_and_ad_placeholders_match_project_media_slot_geometry(self):
+        placeholder_rule = re.search(r"\.design-gallery-placeholder\s*\{([^}]*)\}", CSS, re.DOTALL)
+        self.assertIsNotNone(placeholder_rule, "Poster and Ad cards need a shared media placeholder rule")
+        self.assertRegex(placeholder_rule.group(1), r"min-height\s*:\s*200px\s*;")
+
     def test_design_carousel_controls_are_labelled_and_support_reduced_motion(self):
         projects = section_markup("projects")
         self.assertRegex(projects, r'<button\b[^>]*aria-label="Previous Business Cards designs"')

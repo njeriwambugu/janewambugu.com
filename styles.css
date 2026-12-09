@@ -13,9 +13,10 @@
      scrollbar-gutter: stable;
  }
 
- html {
+html {
      scrollbar-gutter: stable;
- }
+     overflow-x: hidden;
+}
 
  .navbar {
      position: fixed;
@@ -2310,13 +2311,13 @@ body {
 .design-gallery-placeholder {
     display: grid;
     flex: 1;
-    min-height: 190px;
+    min-height: 200px;
     align-content: center;
     justify-items: center;
     gap: .55rem;
     padding: 1.2rem;
-    border: 1px dashed rgba(232, 180, 212, .48);
-    border-radius: 10px;
+    border: 0;
+    border-radius: 4px;
     background: rgba(42, 37, 33, .42);
     color: #fff8ed;
     text-align: center;
