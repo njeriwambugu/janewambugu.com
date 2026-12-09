@@ -419,6 +419,25 @@ if (window.appInitialized) {
   }
 
   // ----------------------------
+  // GRAPHIC DESIGN CAROUSELS
+  // ----------------------------
+  function initDesignCarousels() {
+    document.querySelectorAll('#projects [data-carousel-step]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const track = button.closest('.design-category-card')?.querySelector('.design-carousel-track');
+        const firstSlide = track?.querySelector('.design-carousel-slide');
+        if (!track || !firstSlide) return;
+
+        const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 0;
+        const direction = Number(button.dataset.carouselStep);
+        const distance = firstSlide.getBoundingClientRect().width + gap;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        track.scrollBy({ left: distance * direction, behavior: reduceMotion ? 'auto' : 'smooth' });
+      });
+    });
+  }
+
+  // ----------------------------
   // PROJECTS ANIMATION
   // ----------------------------
   function initProjectsAnimation() {
@@ -490,6 +509,7 @@ if (window.appInitialized) {
     initSkillsTabs();
     initSkillsAnimation();
     initProjectFilters();
+    initDesignCarousels();
     initProjectsAnimation();
     initScrollAnimations();
   }
