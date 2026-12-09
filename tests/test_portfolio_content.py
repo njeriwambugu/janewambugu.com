@@ -31,7 +31,7 @@ class PortfolioContentTests(unittest.TestCase):
         projects = section_markup("projects")
         grid = re.search(r'<div class="projects-grid">([\s\S]*?)</section>', projects)
         self.assertIsNotNone(grid)
-        titles = re.findall(r'<h3 class="project-title">([^<]+)</h3>', grid.group(1))
+        titles = re.findall(r'<h3\b(?=[^>]*class="project-title")[^>]*>([^<]+)</h3>', grid.group(1))
         expected_titles = [
             "eSoma — Teacher Frontend",
             "eSoma — School Admin Frontend",
@@ -49,9 +49,9 @@ class PortfolioContentTests(unittest.TestCase):
             "Weather App",
             "Image Classification System",
             "EsomaKids",
-            "Green &amp; Rose Business Card",
-            "Emerald Geometric Business Card",
-            "Black &amp; Orange Business Card",
+            "Business Cards",
+            "Posters",
+            "Ads",
         ]
         self.assertEqual(titles, expected_titles)
         self.assertIn('href="https://github.com/njeriwambugu/evenblade"', grid.group(1))
@@ -83,7 +83,7 @@ class PortfolioContentTests(unittest.TestCase):
     def test_first_four_project_cards_have_accessible_video_slots_without_loading_missing_files(self):
         projects = section_markup("projects")
         grid = re.search(r'<div class="projects-grid">([\s\S]*?)</section>', projects)
-        cards = re.findall(r'<article\b[\s\S]*?</article>', grid.group(1))
+        cards = [card for card in re.findall(r'<article\b[\s\S]*?</article>', grid.group(1)) if 'class="project-video-slot"' in card]
         self.assertEqual(len(cards), 4)
         expected_sources = [
             "videos/esoma-teacher.mp4",
@@ -406,36 +406,60 @@ class PortfolioContentTests(unittest.TestCase):
         contact = section_markup("contact")
         self.assertIn('href="mailto:jane@miraditechtribe.com"', contact)
 
-    def test_business_card_gallery_uses_real_canva_exports_and_design_links(self):
+    def test_graphic_design_work_uses_one_card_per_category(self):
         projects = section_markup("projects")
-        cards = re.findall(
-            r'<a\b(?=[^>]*class="[^"]*design-gallery-card[^"]*")[^>]*>[\s\S]*?</a>',
-            projects,
-        )
+        cards = re.findall(r'<article\b(?=[^>]*class="[^"]*design-category-card[^"]*")[\s\S]*?</article>', projects)
+        self.assertEqual(len(cards), 3)
+        category_titles = [re.search(r'<h3\b(?=[^>]*class="project-title")[^>]*>([^<]+)</h3>', card).group(1) for card in cards]
+        self.assertEqual(category_titles, ["Business Cards", "Posters", "Ads"])
+        self.assertTrue(all('data-project-category="design"' in card for card in cards))
+        self.assertNotIn("design-gallery-card", projects)
+
+    def test_business_card_category_has_one_accessible_swipeable_gallery_of_real_canva_exports(self):
+        projects = section_markup("projects")
+        card = re.search(r'<article\b(?=[^>]*data-design-category="business-cards")[\s\S]*?</article>', projects)
+        self.assertIsNotNone(card)
+        card = card.group(0)
+        slides = re.findall(r'<a\b(?=[^>]*class="[^"]*design-carousel-slide[^"]*")[^>]*>[\s\S]*?</a>', card)
         expected_designs = {
             "images/business-cards/business-card-green-rose.png": "https://www.canva.com/d/qkt1vBnc9AHro5c",
             "images/business-cards/business-card-emerald.png": "https://www.canva.com/d/HurI4Xvxv-PFfiE",
             "images/business-cards/business-card-black-orange.png": "https://www.canva.com/d/AyNbEkwCl2suxkh",
         }
-        self.assertEqual(len(cards), len(expected_designs))
-        preview_rule = re.search(r"\.design-gallery-card\s+\.project-img\s*\{([^}]*)\}", CSS, re.DOTALL)
-        self.assertIsNotNone(preview_rule)
-        self.assertRegex(preview_rule.group(1), r"object-fit\s*:\s*contain\s*;")
-        self.assertRegex(preview_rule.group(1), r"aspect-ratio\s*:\s*1800\s*/\s*1029\s*;")
-        self.assertRegex(preview_rule.group(1), r"height\s*:\s*auto\s*;")
-        self.assertRegex(preview_rule.group(1), r"box-shadow\s*:")
+        self.assertEqual(len(slides), len(expected_designs))
+        self.assertIn('role="region"', card)
+        self.assertIn('aria-roledescription="carousel"', card)
+        self.assertIn('tabindex="0"', card)
+        self.assertIn('data-carousel-step="-1"', card)
+        self.assertIn('data-carousel-step="1"', card)
+        track_rule = re.search(r"\.design-carousel-track\s*\{([^}]*)\}", CSS, re.DOTALL)
+        self.assertIsNotNone(track_rule)
+        self.assertRegex(track_rule.group(1), r"overflow-x\s*:\s*auto\s*;")
+        self.assertRegex(track_rule.group(1), r"scroll-snap-type\s*:\s*x\s+mandatory\s*;")
+        self.assertIn("scrollBy(", SCRIPT)
+        self.assertIn("initDesignCarousels();", SCRIPT)
+        self.assertIn("prefers-reduced-motion", SCRIPT)
         for image_path, canva_url in expected_designs.items():
             with self.subTest(image=image_path):
                 self.assertTrue((ROOT / image_path).is_file(), f"Missing Canva export: {image_path}")
-                card = next((item for item in cards if image_path in item), None)
-                self.assertIsNotNone(card, f"Missing linked card for {image_path}")
-                self.assertIn(f'href="{canva_url}"', card)
-                self.assertIn('target="_blank"', card)
-                self.assertIn('rel="noopener noreferrer"', card)
-                self.assertRegex(card, r'<img\b[^>]*alt="[^"]+"')
-                self.assertIn("View in Canva", card)
-        for placeholder in ("design-brand-concept.svg", "design-social-concept.svg", "design-editorial-concept.svg"):
-            self.assertNotIn(placeholder, projects)
+                slide = next((item for item in slides if image_path in item), None)
+                self.assertIsNotNone(slide, f"Missing slide for {image_path}")
+                self.assertIn(f'href="{canva_url}"', slide)
+                self.assertIn('target="_blank"', slide)
+                self.assertIn('rel="noopener noreferrer"', slide)
+                self.assertRegex(slide, r'<img\b[^>]*alt="[^"]+"')
+
+    def test_posters_and_ads_categories_show_honest_artwork_placeholders(self):
+        projects = section_markup("projects")
+        self.assertRegex(projects, r'data-design-category="posters"[\s\S]*?Poster artwork placeholder')
+        self.assertRegex(projects, r'data-design-category="ads"[\s\S]*?Advertisement artwork placeholder')
+
+    def test_design_carousel_controls_are_labelled_and_support_reduced_motion(self):
+        projects = section_markup("projects")
+        self.assertRegex(projects, r'<button\b[^>]*aria-label="Previous Business Cards designs"')
+        self.assertRegex(projects, r'<button\b[^>]*aria-label="Next Business Cards designs"')
+        self.assertIn("prefers-reduced-motion", CSS)
+        self.assertIn("design-carousel-control", CSS)
 
     def test_miradi_tech_tribe_project_uses_the_local_logo_image(self):
         projects = section_markup("projects")
