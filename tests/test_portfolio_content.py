@@ -33,9 +33,9 @@ class PortfolioContentTests(unittest.TestCase):
         self.assertIsNotNone(grid)
         titles = re.findall(r'<h3\b(?=[^>]*class="project-title")[^>]*>([^<]+)</h3>', grid.group(1))
         expected_titles = [
-            "eSoma — Teacher Frontend",
-            "eSoma — School Admin Frontend",
-            "eSoma — Parent Frontend",
+            "Teacher Frontend",
+            "School Admin Frontend",
+            "Parent Frontend",
             "System Admin Panel",
             "Tic-Tac-Toe Game",
             "ODD NUMBER NINJA",
@@ -48,7 +48,6 @@ class PortfolioContentTests(unittest.TestCase):
             "Customer Churn Prediction",
             "Weather App",
             "Image Classification System",
-            "EsomaKids",
             "Business Cards",
             "Posters",
             "Ads",
