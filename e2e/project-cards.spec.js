@@ -102,3 +102,54 @@ test('all business-card carousel images load and have useful alternative text', 
     await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
   }
 });
+
+test('Buy Me Soda uses a photorealistic can and opens a concise roll-in dialog', async ({ page }) => {
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: 'Buy me soda' });
+  await expect(trigger.locator('img')).toHaveAttribute('src', 'images/soda-can-product.webp');
+  await trigger.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Buy me soda' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.soda-dialog-can')).toBeVisible();
+  await expect(dialog.locator('.soda-dialog-copy, .soda-dialog-note, .soda-dialog-done')).toHaveCount(0);
+  await expect(dialog.getByText('Choose an amount, then send it via M-Pesa.')).toHaveCount(0);
+
+  await dialog.getByRole('button', { name: 'Close amount selector' }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+});
+
+test('eSoma cards use concise titles and matching card heights without role copy', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const cards = page.locator('#projects article.project-card').filter({ has: page.locator('.project-video-slot') });
+  await expect(cards).toHaveCount(4);
+
+  const titles = ['eSoma Teacher', 'eSoma School Admin', 'eSoma Parent', 'System Admin Panel'];
+  for (let index = 0; index < await cards.count(); index += 1) {
+    const card = cards.nth(index);
+    await expect(card.locator('.project-title')).toHaveText(titles[index]);
+    const unwantedCopy = new RegExp(['Frontend', 'Teacher experience', String.fromCharCode(0x2014)].join('|'));
+    await expect(card.locator('.project-desc')).not.toContainText(unwantedCopy);
+  }
+
+  const heights = await cards.evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().height)));
+  expect(new Set(heights).size).toBe(1);
+});
+
+test('graphic design project cards omit the pink category kicker', async ({ page }) => {
+  await openGraphicDesignGallery(page);
+  const cards = page.locator('#projects .design-category-card');
+  await expect(cards).toHaveCount(3);
+  await expect(cards.locator('.design-gallery-kicker')).toHaveCount(0);
+});
+
+test('project card titles and descriptions contain no em dashes', async ({ page }) => {
+  await page.goto('/');
+  const projectCards = page.locator('#projects .project-card');
+  for (const card of await projectCards.all()) {
+    await expect(card.locator('.project-title')).not.toContainText(String.fromCharCode(0x2014));
+    await expect(card.locator('.project-desc')).not.toContainText(String.fromCharCode(0x2014));
+  }
+});

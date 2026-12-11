@@ -23,16 +23,31 @@ if (window.appInitialized) {
     const copyButton = dialog.querySelector('.soda-copy-button');
     const copyStatus = dialog.querySelector('#soda-copy-status');
     const phoneNumber = dialog.querySelector('#soda-payment-number')?.textContent.trim();
+    const canArt = openButton.querySelector('.soda-can-art');
     let previousFocus = null;
 
     openButton.addEventListener('click', () => {
       previousFocus = document.activeElement;
+      openButton.classList.remove('is-rolling');
+      if (canArt) void canArt.offsetWidth;
+      openButton.classList.add('is-rolling');
       dialog.showModal();
       amountInput?.focus();
     });
 
-    dialog.querySelectorAll('.soda-dialog-close, .soda-dialog-done').forEach((button) => {
+    openButton.addEventListener('animationend', () => openButton.classList.remove('is-rolling'));
+
+    dialog.querySelectorAll('.soda-dialog-close').forEach((button) => {
       button.addEventListener('click', () => dialog.close());
+    });
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      dialog.close();
     });
 
     copyButton?.addEventListener('click', async () => {
