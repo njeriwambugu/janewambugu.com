@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="images/logo.png" type="image/png" sizes="16x16 32x32 48x48 64x64">
-    <link rel="stylesheet" href="styles.css?v=graphic-design-gallery-20261209">
+    <link rel="stylesheet" href="styles.css?v=portfolio-soda-cards-20261212">
      <title>Jane Wambugu – Full Stack Developer & AI Portfolio</title>
      <meta name="description" content="Portfolio of Jane Wambugu, showcasing projects in AI, web development, and full-stack applications. Explore skills, projects, and contact info.">
 
@@ -44,16 +44,7 @@
     </ul>
 
     <button type="button" class="soda-can soda-can-button" id="soda-support-open" aria-label="Buy me soda" aria-haspopup="dialog" aria-controls="soda-support-dialog">
-      <svg class="soda-can-art" viewBox="0 0 36 42" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="soda-can-body" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f4d8a9"/><stop offset=".48" stop-color="#d4a574"/><stop offset="1" stop-color="#9d6541"/></linearGradient>
-        </defs>
-        <path d="M10 5h16l2 4 2 26-3 3H9l-3-3L8 9l2-4Z" fill="url(#soda-can-body)" stroke="#f5e4c7" stroke-width="1.4"/>
-        <path d="M10 5h16l1.2 3H8.8L10 5Z" fill="#e8d2b2" stroke="#fff2dc" stroke-width="1"/>
-        <path d="M15 5.5c.5 2.3 5.5 2.3 6 0" fill="none" stroke="#816040" stroke-width="1.4"/>
-        <path d="M8 12h20M7.1 32h21.8" stroke="#fff0d6" stroke-opacity=".62" stroke-width="1"/>
-        <text x="18" y="24" text-anchor="middle" fill="#2a2521" font-family="Segoe UI, sans-serif" font-size="6.3" font-weight="800" letter-spacing=".4">SODA</text>
-      </svg>
+      <img class="soda-can-art" src="images/soda-can-product.webp" alt="" aria-hidden="true" width="384" height="576">
       <span>Buy me soda</span>
     </button>
 
@@ -78,18 +69,18 @@
     <dialog class="soda-dialog project-card project-card--text-only" id="soda-support-dialog" aria-labelledby="soda-dialog-title">
       <form method="dialog" class="soda-dialog-card">
         <button type="button" class="project-link soda-dialog-close" aria-label="Close amount selector">Close</button>
-        <h2 id="soda-dialog-title">Buy me soda</h2>
-        <p class="soda-dialog-copy">Choose an amount, then send it via M-Pesa.</p>
+        <div class="soda-dialog-heading">
+          <img class="soda-dialog-can" src="images/soda-can-product.webp" alt="" aria-hidden="true" width="384" height="576">
+          <h2 id="soda-dialog-title">Buy me soda</h2>
+        </div>
         <label class="soda-amount-label" for="soda-amount">Amount (KSh)</label>
         <input id="soda-amount" name="amount" type="number" min="1" step="any" inputmode="decimal" placeholder="Amount" autocomplete="off">
-        <p class="soda-dialog-note">Manual M-Pesa only. This site cannot initiate payment; Safaricom Daraja later.</p>
         <div class="soda-number-row">
           <span class="soda-number-label">M-Pesa number</span>
           <strong id="soda-payment-number">0725220846</strong>
           <button type="button" class="project-link soda-copy-button" aria-label="Copy M-Pesa number">Copy</button>
         </div>
         <span class="soda-copy-status" id="soda-copy-status" aria-live="polite"></span>
-        <button type="button" class="project-link soda-dialog-done">Done</button>
       </form>
     </dialog>
 
@@ -146,12 +137,12 @@
                     <p class="project-video-status" aria-live="polite">Add <code>videos/esoma-teacher.mp4</code> to show the teacher UI walkthrough.</p>
                 </div>
                 <div class="project-content">
-                    <h3 class="project-title">eSoma — Teacher Frontend</h3>
-                    <p class="project-desc"><strong>Role: Frontend.</strong> <strong>Outcome:</strong> Built a dedicated interface for eSoma’s teacher-facing experience.</p>
+                    <h3 class="project-title">eSoma Teacher</h3>
+                    <p class="project-desc">A focused workspace for teacher-led lessons, classes, and learner progress.</p>
                     <div class="project-tags">
-                        <span class="project-tag">eSoma</span>
-                        <span class="project-tag">Frontend</span>
-                        <span class="project-tag">Teacher experience</span>
+                        <span class="project-tag" title="HTML5"><img src="images/logos/HTML5.svg" alt="HTML5"></span>
+                        <span class="project-tag" title="CSS3"><img src="images/logos/CSS3.svg" alt="CSS3"></span>
+                        <span class="project-tag" title="JavaScript"><img src="images/logos/Node.js.svg" alt="JavaScript"></span>
                     </div>
                 </div>
             </article>
@@ -163,12 +154,12 @@
                     <p class="project-video-status" aria-live="polite">Add <code>videos/esoma-school-admin.mp4</code> to show the school admin UI walkthrough.</p>
                 </div>
                 <div class="project-content">
-                    <h3 class="project-title">eSoma — School Admin Frontend</h3>
-                    <p class="project-desc"><strong>Role: Frontend.</strong> <strong>Outcome:</strong> Built a dedicated interface for eSoma’s school-administration experience.</p>
+                    <h3 class="project-title">eSoma School Admin</h3>
+                    <p class="project-desc">Tools for school administrators to manage users, classes, and records.</p>
                     <div class="project-tags">
-                        <span class="project-tag">eSoma</span>
-                        <span class="project-tag">Frontend</span>
-                        <span class="project-tag">School admin experience</span>
+                        <span class="project-tag" title="HTML5"><img src="images/logos/HTML5.svg" alt="HTML5"></span>
+                        <span class="project-tag" title="CSS3"><img src="images/logos/CSS3.svg" alt="CSS3"></span>
+                        <span class="project-tag" title="JavaScript"><img src="images/logos/Node.js.svg" alt="JavaScript"></span>
                     </div>
                 </div>
             </article>
@@ -180,12 +171,12 @@
                     <p class="project-video-status" aria-live="polite">Add <code>videos/esoma-parent.mp4</code> to show the parent UI walkthrough.</p>
                 </div>
                 <div class="project-content">
-                    <h3 class="project-title">eSoma — Parent Frontend</h3>
-                    <p class="project-desc"><strong>Role: Frontend.</strong> <strong>Outcome:</strong> Built a dedicated interface for eSoma’s parent-facing experience.</p>
+                    <h3 class="project-title">eSoma Parent</h3>
+                    <p class="project-desc">A parent portal for following learner progress and school updates.</p>
                     <div class="project-tags">
-                        <span class="project-tag">eSoma</span>
-                        <span class="project-tag">Frontend</span>
-                        <span class="project-tag">Parent experience</span>
+                        <span class="project-tag" title="HTML5"><img src="images/logos/HTML5.svg" alt="HTML5"></span>
+                        <span class="project-tag" title="CSS3"><img src="images/logos/CSS3.svg" alt="CSS3"></span>
+                        <span class="project-tag" title="JavaScript"><img src="images/logos/Node.js.svg" alt="JavaScript"></span>
                     </div>
                 </div>
             </article>
@@ -198,10 +189,12 @@
                 </div>
                 <div class="project-content">
                     <h3 class="project-title">System Admin Panel</h3>
-                    <p class="project-desc"><strong>Role: Full-stack.</strong> <strong>Outcome:</strong> Delivered an admin panel spanning both the frontend and backend.</p>
+                    <p class="project-desc">A full-stack admin dashboard for managing system activity and records.</p>
                     <div class="project-tags">
-                        <span class="project-tag">Full-stack</span>
-                        <span class="project-tag">Admin panel</span>
+                        <span class="project-tag" title="HTML5"><img src="images/logos/HTML5.svg" alt="HTML5"></span>
+                        <span class="project-tag" title="CSS3"><img src="images/logos/CSS3.svg" alt="CSS3"></span>
+                        <span class="project-tag" title="JavaScript"><img src="images/logos/Node.js.svg" alt="JavaScript"></span>
+                        <span class="project-tag" title="PHP"><img src="images/logos/PHP.svg" alt="PHP"></span>
                     </div>
                 </div>
             </article>
@@ -461,7 +454,6 @@
             <article class="project-card design-category-card" data-project-category="design" data-design-category="business-cards">
                 <div class="design-category-header">
                     <div class="design-category-copy">
-                        <span class="design-gallery-kicker">GRAPHIC DESIGN</span>
                         <h3 class="project-title" id="business-card-gallery-title">Business Cards</h3>
                         <p class="project-desc">Swipe to browse the collection, or use the arrows. Select a design to open it in Canva.</p>
                     </div>
@@ -488,7 +480,6 @@
 
             <article class="project-card design-category-card" data-project-category="design" data-design-category="posters">
                 <div class="design-category-copy">
-                    <span class="design-gallery-kicker">GRAPHIC DESIGN</span>
                     <h3 class="project-title" id="poster-gallery-title">Posters</h3>
                     <p class="project-desc">Poster designs will be collected here.</p>
                 </div>
@@ -500,7 +491,6 @@
 
             <article class="project-card design-category-card" data-project-category="design" data-design-category="ads">
                 <div class="design-category-copy">
-                    <span class="design-gallery-kicker">GRAPHIC DESIGN</span>
                     <h3 class="project-title" id="ad-gallery-title">Ads</h3>
                     <p class="project-desc">Ad designs will be collected here.</p>
                 </div>
@@ -862,7 +852,7 @@
     <footer>
         <p class="footer-text">&copy; 2024 JANE WAMBUGU. All rights reserved.</p>
     </footer>-->
-    <script src="script.js?v=graphic-design-gallery-20261209"></script>
+    <script src="script.js?v=portfolio-soda-cards-20261212"></script>
 
 </body>
 

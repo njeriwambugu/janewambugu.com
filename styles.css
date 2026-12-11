@@ -13,9 +13,10 @@
      scrollbar-gutter: stable;
  }
 
- html {
+html {
      scrollbar-gutter: stable;
- }
+     overflow-x: hidden;
+}
 
  .navbar {
      position: fixed;
@@ -506,6 +507,7 @@
  .projects-grid {
      display: grid;
      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+     grid-auto-rows: 1fr;
      gap: 30px;
  }
 
@@ -2210,13 +2212,6 @@ body {
     text-align: center;
 }
 .project-card[hidden] { display: none !important; }
-.design-gallery-kicker {
-    margin-bottom: .45rem;
-    color: #e8b4d4;
-    font-size: .7rem;
-    font-weight: 800;
-    letter-spacing: .14em;
-}
 .design-category-card {
     min-width: 0;
     padding: 1.1rem;
@@ -2310,13 +2305,13 @@ body {
 .design-gallery-placeholder {
     display: grid;
     flex: 1;
-    min-height: 190px;
+    min-height: 200px;
     align-content: center;
     justify-items: center;
     gap: .55rem;
     padding: 1.2rem;
-    border: 1px dashed rgba(232, 180, 212, .48);
-    border-radius: 10px;
+    border: 0;
+    border-radius: 4px;
     background: rgba(42, 37, 33, .42);
     color: #fff8ed;
     text-align: center;
@@ -2382,8 +2377,9 @@ body {
     transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
 }
 
-.soda-can-art { display: block; width: 26px; height: 32px; flex: 0 0 auto; }
+.soda-can-art { display: block; width: 26px; height: 32px; flex: 0 0 auto; object-fit: contain; }
 .soda-can-button:hover { transform: translateY(-2px); border-color: #f4d8a9; box-shadow: 0 9px 22px rgba(0, 0, 0, .28), 0 0 15px rgba(212, 165, 116, .18); }
+.soda-can-button.is-rolling .soda-can-art { animation: soda-trigger-roll .72s cubic-bezier(.2, .8, .2, 1); }
 .soda-can-button:focus-visible,
 .soda-dialog button:focus-visible,
 .soda-dialog input:focus-visible { outline: 3px solid #fff4df; outline-offset: 3px; }
@@ -2398,31 +2394,52 @@ body {
     color: #f5f1e9;
 }
 
+.soda-dialog:not([open]) { display: none; }
 .soda-dialog::backdrop { background: rgba(12, 10, 8, .72); backdrop-filter: blur(4px); }
-.soda-dialog-card { position: relative; display: grid; gap: .8rem; padding: clamp(1.25rem, 5vw, 2rem); }
+.soda-dialog-card { position: relative; display: grid; gap: .8rem; padding: clamp(1.25rem, 5vw, 2rem); font-family: 'Merriweather', serif; font-size: 1.1rem; line-height: 1.8; }
 .soda-dialog-close { justify-self: end; padding: .45rem .8rem; }
-.soda-dialog h2 { margin: 0; color: #fff4df; font-size: 1.65rem; }
-.soda-dialog-copy, .soda-dialog-note { margin: 0; color: #d1c7b6; line-height: 1.55; }
+.soda-dialog[open] .soda-dialog-card { animation: soda-dialog-reveal .55s cubic-bezier(.2, .8, .2, 1) both; }
+.soda-dialog-heading { display: flex; align-items: center; gap: 1rem; min-height: 92px; }
+.soda-dialog-can { display: block; width: 58px; height: 92px; flex: 0 0 auto; object-fit: contain; }
+.soda-dialog[open] .soda-dialog-can { animation: soda-can-roll-in .82s cubic-bezier(.2, .8, .2, 1) both; }
+.soda-dialog h2 { margin: 0; color: #fff4df; font: inherit; font-weight: 700; }
 .soda-amount-label { margin-top: .25rem; color: #fff4df; font-weight: 650; }
 .soda-dialog input { width: 100%; min-height: 48px; padding: .7rem 0; border: 0; background: transparent; color: #fff; font: inherit; }
 .soda-dialog input::placeholder { color: #bcae9d; }
-.soda-dialog-note { font-size: .88rem; }
 .soda-number-row { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .7rem; }
-.soda-number-label { color: #d1c7b6; font-size: .9rem; }
+.soda-number-label { color: #d1c7b6; }
 .soda-number-row strong { color: #fff4df; font-size: 1rem; letter-spacing: .025em; }
 .soda-copy-button { min-height: 40px; margin-left: auto; padding: .45rem .8rem; font: inherit; cursor: pointer; }
-.soda-copy-status { min-height: 1.2em; color: #d4a574; font-size: .86rem; line-height: 1.4; }
-.soda-dialog-done { justify-self: end; min-width: 88px; min-height: 44px; margin-top: .35rem; padding: .6rem 1rem; font: inherit; cursor: pointer; }
+.soda-copy-status { min-height: 1.2em; color: #d4a574; }
+
+@keyframes soda-trigger-roll {
+    0% { transform: rotate(0deg); }
+    65% { transform: translateY(-7px) rotate(460deg); }
+    100% { transform: translateY(0) rotate(720deg); }
+}
+
+@keyframes soda-can-roll-in {
+    0% { opacity: 0; transform: translate3d(-112px, 20px, 0) rotate(-540deg) scale(.36); }
+    72% { opacity: 1; transform: translate3d(5px, -3px, 0) rotate(16deg) scale(1.06); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0) scale(1); }
+}
+
+@keyframes soda-dialog-reveal {
+    0% { opacity: 0; clip-path: inset(0 85% 0 0 round 15px); transform: translate3d(-24px, 10px, 0) scale(.94); }
+    100% { opacity: 1; clip-path: inset(0 0 0 0 round 15px); transform: translate3d(0, 0, 0) scale(1); }
+}
 
 @media (max-width: 480px) {
     .soda-can-button { gap: .35rem; min-height: 42px; padding: .3rem .62rem .3rem .38rem; font-size: .82rem; }
     .soda-can-art { width: 22px; height: 28px; }
     .soda-number-row { align-items: stretch; flex-direction: column; }
-    .soda-copy-button, .soda-dialog-done { width: 100%; margin-left: 0; }
-    .soda-dialog-done { justify-self: stretch; }
+    .soda-copy-button { width: 100%; margin-left: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .soda-can-button { transition: none; }
+    .soda-can-button,
+    .soda-can-button.is-rolling .soda-can-art,
+    .soda-dialog[open] .soda-dialog-card,
+    .soda-dialog[open] .soda-dialog-can { animation: none; transition: none; }
     .soda-can-button:hover { transform: none; }
 }
