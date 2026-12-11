@@ -2438,6 +2438,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     .soda-can-button,
+    .soda-can-button.is-rolling .soda-can-art,
     .soda-dialog[open] .soda-dialog-card,
     .soda-dialog[open] .soda-dialog-can { animation: none; transition: none; }
     .soda-can-button:hover { transform: none; }

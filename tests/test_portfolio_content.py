@@ -33,9 +33,9 @@ class PortfolioContentTests(unittest.TestCase):
         self.assertIsNotNone(grid)
         titles = re.findall(r'<h3\b(?=[^>]*class="project-title")[^>]*>([^<]+)</h3>', grid.group(1))
         expected_titles = [
-            "eSoma - Teacher Frontend",
-            "eSoma - School Admin Frontend",
-            "eSoma - Parent Frontend",
+            "eSoma Teacher",
+            "eSoma School Admin",
+            "eSoma Parent",
             "System Admin Panel",
             "Tic-Tac-Toe Game",
             "ODD NUMBER NINJA",
@@ -58,22 +58,17 @@ class PortfolioContentTests(unittest.TestCase):
         self.assertNotIn('id="project-reel"', HTML)
         self.assertNotIn("Project Reel", HTML)
 
-    def test_esoma_frontends_and_full_stack_admin_panel_are_present_as_role_outcome_cards(self):
+    def test_first_four_project_cards_use_concise_copy_instead_of_role_outcome_text(self):
         projects = section_markup("projects")
-        expected = {
-            "eSoma - Teacher Frontend": "Frontend",
-            "eSoma - School Admin Frontend": "Frontend",
-            "eSoma - Parent Frontend": "Frontend",
-            "System Admin Panel": "Full-stack",
-        }
-        cards = re.findall(r'<article\b[\s\S]*?</article>', projects)
-        for title, role in expected.items():
+        cards = [card for card in re.findall(r'<article\b[\s\S]*?</article>', projects) if 'class="project-video-slot"' in card]
+        self.assertEqual(len(cards), 4)
+        expected_titles = ["eSoma Teacher", "eSoma School Admin", "eSoma Parent", "System Admin Panel"]
+        for card, title in zip(cards, expected_titles):
             with self.subTest(project=title):
-                markup = next((card for card in cards if title in card), None)
-                self.assertIsNotNone(markup, f"Missing coding project card for {title}")
-                self.assertIn(f"Role: {role}", markup)
-                self.assertIn("Outcome:", markup)
-                self.assertNotIn("__", markup)
+                self.assertIn(f'<h3 class="project-title">{title}</h3>', card)
+                self.assertNotIn("Role:", card)
+                self.assertNotIn("Outcome:", card)
+                self.assertNotIn("Teacher experience", card)
 
     def test_esoma_frontends_use_html_css_and_javascript_logo_assets(self):
         projects = section_markup("projects")
@@ -185,31 +180,30 @@ class PortfolioContentTests(unittest.TestCase):
         self.assertRegex(dialog_markup, r'class="[^"]*project-card[^"]*"')
         self.assertIn('id="soda-amount"', dialog.group(0))
         self.assertIn('for="soda-amount">Amount (KSh)</label>', dialog.group(0))
-        self.assertIn("Choose an amount, then send it via M-Pesa.", dialog_markup)
-        self.assertIn("Manual M-Pesa only. This site cannot initiate payment; Safaricom Daraja later.", dialog_markup)
+        self.assertNotIn("Choose an amount, then send it via M-Pesa.", dialog_markup)
+        self.assertNotIn("Manual M-Pesa only. This site cannot initiate payment; Safaricom Daraja later.", dialog_markup)
+        self.assertNotIn("soda-dialog-done", dialog_markup)
         self.assertIn("M-Pesa", dialog.group(0))
         self.assertIn("0725220846", dialog.group(0))
         self.assertRegex(dialog_markup, r'class="[^"]*soda-copy-button[^"]*"')
         self.assertIn('aria-live="polite"', dialog.group(0))
         self.assertIn("navigator.clipboard.writeText", SCRIPT)
-        self.assertIn("Safaricom Daraja", dialog.group(0))
-        self.assertIn("Safaricom Daraja later", dialog_markup)
-        self.assertRegex(dialog.group(0), r"(?i)(will not initiate|cannot initiate) payment")
+        self.assertNotIn("Safaricom Daraja", dialog.group(0))
         self.assertNotRegex(dialog.group(0), r"(?i)(pay now|stk push|payment confirmation enabled)")
         self.assertIn("dialog.showModal()", SCRIPT)
         self.assertIn("dialog.close()", SCRIPT)
 
     def test_soda_dialog_actions_use_shared_project_link_styles_and_stack_on_mobile(self):
         dialog = re.search(r'<dialog\b[\s\S]*?</dialog>', HTML).group(0)
-        self.assertEqual(len(re.findall(r'class="[^"]*project-link[^"]*"', dialog)), 3)
+        self.assertEqual(len(re.findall(r'class="[^"]*project-link[^"]*"', dialog)), 2)
         dialog_css = re.search(r"\.soda-dialog\s*\{([^}]*)\}", CSS, re.DOTALL).group(1)
         for property_name in ("border", "border-radius", "background", "box-shadow"):
             self.assertNotRegex(dialog_css, rf"{property_name}\s*:")
         dialog_css_tail = CSS[CSS.index(".soda-dialog {"):]
         mobile_css = re.search(r"@media\s*\(max-width:\s*480px\)\s*\{([\s\S]*?)\n\}", dialog_css_tail).group(1)
         self.assertRegex(mobile_css, r"\.soda-number-row\s*\{[^}]*flex-direction\s*:\s*column")
-        self.assertRegex(mobile_css, r"\.soda-copy-button\s*,\s*\.soda-dialog-done\s*\{[^}]*width\s*:\s*100%")
-        self.assertRegex(mobile_css, r"\.soda-dialog-done\s*\{[^}]*width\s*:\s*100%")
+        self.assertRegex(mobile_css, r"\.soda-copy-button\s*\{[^}]*width\s*:\s*100%")
+        self.assertNotIn(".soda-dialog-done", mobile_css)
 
     def test_skill_tab_order_matches_panel_order(self):
         skills = section_markup("skills")

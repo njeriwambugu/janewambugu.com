@@ -120,8 +120,20 @@ test('Buy Me Soda uses a photorealistic can and opens a concise roll-in dialog',
   await expect(trigger).toBeFocused();
 });
 
-test('eSoma cards use concise titles and matching card heights without role copy', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+test('Buy Me Soda removes rolling and reveal animation when reduced motion is requested', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Buy me soda' }).click();
+
+  const animationNames = await page.evaluate(() => [
+    getComputedStyle(document.querySelector('#soda-support-open .soda-can-art')).animationName,
+    getComputedStyle(document.querySelector('.soda-dialog-card')).animationName,
+    getComputedStyle(document.querySelector('.soda-dialog-can')).animationName,
+  ]);
+  expect(animationNames).toEqual(['none', 'none', 'none']);
+});
+
+test('eSoma cards use concise titles and matching heights on mobile and desktop', async ({ page }) => {
   await page.goto('/');
   const cards = page.locator('#projects article.project-card').filter({ has: page.locator('.project-video-slot') });
   await expect(cards).toHaveCount(4);
@@ -134,8 +146,16 @@ test('eSoma cards use concise titles and matching card heights without role copy
     await expect(card.locator('.project-desc')).not.toContainText(unwantedCopy);
   }
 
-  const heights = await cards.evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().height)));
-  expect(new Set(heights).size).toBe(1);
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    const dimensions = await cards.evaluateAll((items) => items.map((item) => {
+      const bounds = item.getBoundingClientRect();
+      return { width: Math.round(bounds.width), height: Math.round(bounds.height), x: Math.round(bounds.x) };
+    }));
+    expect(new Set(dimensions.map((item) => item.height)).size).toBe(1);
+    expect(dimensions.every((item) => item.x >= 0 && item.width <= viewport.width)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
 });
 
 test('graphic design project cards omit the pink category kicker', async ({ page }) => {
